@@ -105,7 +105,7 @@ fi
 [[ $(cat "$tmp/occupied/keep") == preserve ]]
 mkdir -p "$tmp/missing-env/.git"
 : > "$TEST_LOG"
-if BOOTSTRAP_ENV_B64= bash -s -- "$tmp/missing-env" "$sha" \
+if BOOTSTRAP_ENV_B64='' bash -s -- "$tmp/missing-env" "$sha" \
     < "$root/scripts/deploy.sh" > "$tmp/output" 2>&1; then
     echo 'Expected missing environment to be rejected' >&2; exit 1
 fi
