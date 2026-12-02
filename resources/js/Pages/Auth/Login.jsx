@@ -24,7 +24,6 @@ export default function Login({ status }) {
         <GuestLayout
             title="Welcome back"
             subtitle="Log in to continue to your workspace."
-            footer={<>Admin accounts are created by a super administrator.</>}
         >
             <Head title="Log in" />
             <div className="auth-card-content">
@@ -66,7 +65,9 @@ export default function Login({ status }) {
                         <small className="auth-form__error" id="login-password-error">
                             {errors.password || '\u00a0'}
                         </small>
-                        <Link href={route('password.request')}>Forgot your password?</Link>
+                        <Link className="auth-form__link" href={route('password.request')}>
+                            Forgot your password?
+                        </Link>
                     </div>
                     <div className="auth-form__remember">
                         <Checkbox
