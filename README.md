@@ -137,6 +137,29 @@ docker compose exec -T scheduler pgrep -af 'schedule:work'
 
 ### GitHub Actions to Vultr VPS
 
+First deployments can target a directory that does not exist yet. The deployment
+initializes a Git checkout there, fetches the verified commit, creates `.env`
+from the `VPS_APP_ENV` GitHub environment secret when absent, and starts MySQL
+before backing up and migrating the database. Existing `.env` files are preserved;
+changing that secret does not update an existing server configuration. A new
+application directory must be empty. A failed initialization can be retried.
+
+Prepare the VPS once with Git, Docker Engine and a recent Docker Compose plugin
+supporting `up --wait`. Give the deployment user Docker access and permission to
+create `VPS_APP_DIR`. Configure that user's SSH access to read this GitHub
+repository (for example, a read-only deploy key), including GitHub's verified
+host key in its `known_hosts`. The pipeline initializes origin as
+`git@github.com:<owner>/<repository>.git`; it does not install Docker or provision
+the VPS, DNS, or TLS.
+
+In the `vps-production` GitHub environment, configure `VPS_SSH_HOST`,
+`VPS_SSH_PORT`, `VPS_SSH_USER`, `VPS_APP_DIR`, `VPS_SSH_PRIVATE_KEY`, and
+`VPS_SSH_KNOWN_HOSTS`. Add `VPS_APP_ENV` containing the complete production
+environment file, including a unique Laravel `APP_KEY`, strong `DB_PASSWORD`,
+production `APP_URL`, and mail settings. Use port `8080` for the current deployment
+health check. The SSH key used by Actions to reach the VPS and the key used by
+the VPS to read GitHub are separate credentials.
+
 The `Deploy Vultr production` workflow runs after a successful CI push on
 `master` using the `vps-production` GitHub environment. It checks out the
 verified CI SHA, connects with a pinned SSH host key, and streams

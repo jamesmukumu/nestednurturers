@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 2 || "$1" != /* || ! "$2" =~ ^[0-9a-f]{40}$ ]]; then
-    echo "Usage: deploy.sh /absolute/app/directory 40-character-commit-sha" >&2
+if [[ $# -lt 2 || $# -gt 3 || "$1" != /* || "$1" == / || ! "$2" =~ ^[0-9a-f]{40}$ ]]; then
+    echo "Usage: deploy.sh /absolute/app/directory 40-character-commit-sha [repository-url]" >&2
     exit 1
 fi
 
 app_dir=$1
 deploy_sha=$2
+if [[ ! -d "$app_dir/.git" ]]; then
+    [[ -n "${3:-}" ]] || { echo "Repository URL required for first deployment" >&2; exit 1; }
+    mkdir -p "$app_dir"
+    [[ -z "$(find "$app_dir" -mindepth 1 -maxdepth 1 -print -quit)" ]] || {
+        echo "Refusing to initialize a nonempty application directory" >&2; exit 1;
+    }
+    git init "$app_dir" < /dev/null
+    git -C "$app_dir" remote add origin "$3" < /dev/null
+fi
 cd "$app_dir"
 
 on_failure() {
@@ -58,10 +67,21 @@ test "$(git rev-parse FETCH_HEAD)" = "$deploy_sha"
 test "$(git rev-parse origin/master)" = "$deploy_sha"
 git checkout --detach "$deploy_sha" < /dev/null
 
+if [[ ! -f .env ]]; then
+    [[ -n "${BOOTSTRAP_ENV_B64:-}" ]] || {
+        echo "Set the VPS_APP_ENV GitHub secret for first deployment" >&2; exit 1;
+    }
+    (umask 077; printf '%s' "$BOOTSTRAP_ENV_B64" | base64 --decode > .env)
+fi
+unset BOOTSTRAP_ENV_B64
+grep -Eq '^APP_KEY=.+$' .env || { echo "APP_KEY must be configured in .env" >&2; exit 1; }
+docker compose config --quiet < /dev/null
+
 echo "==> Building application images"
 docker compose build app queue scheduler web ssr < /dev/null
 
 echo "==> Backing up database"
+docker compose up -d --wait --wait-timeout 120 db < /dev/null
 backup_dir="storage/backups/database"
 mkdir -p "$backup_dir"
 backup_file="$backup_dir/$(date -u +%Y%m%dT%H%M%SZ)-before-${deploy_sha}.sql.gz"

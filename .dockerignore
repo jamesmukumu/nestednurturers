@@ -1,4 +1,7 @@
 .git
+.env
+.env.*
+nestednurturers-actions-vps*
 
 !.env.example
 node_modules
