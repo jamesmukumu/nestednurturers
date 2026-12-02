@@ -51,6 +51,9 @@ jobs:
 
       - name: Build, back up, migrate, and restart
         id: deployment
+        env:
+          VPS_APP_ENV: ${{ secrets.VPS_APP_ENV }}
+          REPOSITORY_URL: git@github.com:${{ github.repository }}.git
         run: |
           case "$VPS_APP_DIR" in
             /*) ;;
@@ -61,14 +64,15 @@ jobs:
             exit 1
           fi
           [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid deploy SHA" >&2; exit 1; }
-          ssh -i ~/.ssh/id_ed25519 \
+          bootstrap_env_b64=$(printf '%s' "$VPS_APP_ENV" | base64 -w 0)
+          { printf "BOOTSTRAP_ENV_B64='%s'\n" "$bootstrap_env_b64"; cat scripts/deploy.sh; } | ssh -i ~/.ssh/id_ed25519 \
             -o StrictHostKeyChecking=yes \
             -o BatchMode=yes \
             -o ServerAliveInterval=30 \
             -o ServerAliveCountMax=10 \
             -p "$VPS_PORT" \
             "$VPS_USER@$VPS_HOST" \
-            "bash -s -- '$VPS_APP_DIR' '$DEPLOY_SHA'" < scripts/deploy.sh
+            "bash -s -- '$VPS_APP_DIR' '$DEPLOY_SHA' '$REPOSITORY_URL'"
 
       - name: Write deployment summary
         if: always()

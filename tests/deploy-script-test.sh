@@ -5,6 +5,8 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/app" "$tmp/home"
+mkdir -p "$tmp/app/.git"
+printf 'APP_KEY=base64:test\nDB_PASSWORD=test\n' > "$tmp/app/.env"
 sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 export sha TEST_LOG="$tmp/commands" HOME="$tmp/home"
 
@@ -16,6 +18,7 @@ git() {
         esac
     fi
     case "$1" in
+        init) mkdir -p "$2/.git" ;;
         rev-parse)
             if [[ ${TEST_FAILURE:-} == stale ]]; then echo wrong; else echo "$sha"; fi
             ;;
@@ -81,6 +84,35 @@ fi
 for case_name in "$@"; do
     run_case "$case_name"
 done
+
+mkdir -p "$tmp/new-app"
+: > "$TEST_LOG"
+BOOTSTRAP_ENV_B64=$(printf 'APP_KEY=base64:test\nDB_PASSWORD=test\n' | base64 | tr -d '\n') \
+    bash -s -- "$tmp/new-app" "$sha" git@github.com:example/app.git \
+    < "$root/scripts/deploy.sh" > "$tmp/output" 2>&1 || { cat "$tmp/output" >&2; exit 1; }
+test -f "$tmp/new-app/.env"
+grep -q 'git init' "$TEST_LOG"
+grep -q 'remote add origin git@github.com:example/app.git' "$TEST_LOG"
+grep -q 'docker compose up -d --wait --wait-timeout 120 db' "$TEST_LOG"
+echo 'PASS: first deployment initializes checkout, environment and database'
+
+mkdir -p "$tmp/occupied"
+printf 'preserve\n' > "$tmp/occupied/keep"
+if bash -s -- "$tmp/occupied" "$sha" git@github.com:example/app.git \
+    < "$root/scripts/deploy.sh" > "$tmp/output" 2>&1; then
+    echo 'Expected nonempty directory to be rejected' >&2; exit 1
+fi
+[[ $(cat "$tmp/occupied/keep") == preserve ]]
+mkdir -p "$tmp/missing-env/.git"
+: > "$TEST_LOG"
+if BOOTSTRAP_ENV_B64='' bash -s -- "$tmp/missing-env" "$sha" \
+    < "$root/scripts/deploy.sh" > "$tmp/output" 2>&1; then
+    echo 'Expected missing environment to be rejected' >&2; exit 1
+fi
+if grep -q '^docker compose build' "$TEST_LOG"; then
+    echo 'Built images without application configuration' >&2; exit 1
+fi
+echo 'PASS: nonempty target and missing environment are rejected'
 
 if [[ $# -eq 7 && "$1" == success ]]; then
     command git -C "$tmp/app" init -q
