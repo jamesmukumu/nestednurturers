@@ -24,7 +24,7 @@ export default function Login({ status }) {
         <GuestLayout
             title="Welcome back"
             subtitle="Log in to continue to your workspace."
-            footer={<>Don’t have an account? <Link href={route('register')}>Register</Link></>}
+            footer={<>Admin accounts are created by a super administrator.</>}
         >
             <Head title="Log in" />
             <div className="auth-card-content">
