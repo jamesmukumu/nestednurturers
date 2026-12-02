@@ -91,7 +91,9 @@ body:has(.admin-shell),
 .admin-shell__navigation {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
     margin-top: clamp(1.25rem, 4vh, 2.75rem);
 }
 .admin-shell__nav-section + .admin-shell__nav-section {
