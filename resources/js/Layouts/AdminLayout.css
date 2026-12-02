@@ -385,16 +385,33 @@ body:has(.admin-shell),
 .admin-shell__mobile-sidebar.p-sidebar {
     width: min(20rem, 88vw);
     max-width: 100vw;
+    --app-surface: #ffffff;
+    --app-surface-raised: #ffffff;
+    --surface-overlay: #ffffff;
+    --surface-hover: #f2f4f7;
+    --app-text: #1f2328;
+    --app-text-secondary: #52606d;
+    --app-text-muted: #65727f;
+    --app-border: #d8dee6;
+    background: #ffffff;
+    color: #1f2328;
 }
 .admin-shell__mobile-sidebar .p-sidebar-content {
     padding: 0;
     height: 100%;
+    background: #ffffff;
 }
 .admin-shell__mobile-sidebar .admin-shell__sidebar-inner {
     height: 100%;
     padding-top: calc(1.25rem + env(safe-area-inset-top));
     font-family: var(--admin-font-body);
     font-size: var(--admin-text-body);
+    background: #ffffff;
+}
+.admin-shell__mobile-sidebar .admin-shell__logo {
+    flex-basis: 2rem;
+    width: 2rem;
+    height: 2rem;
 }
 .admin-shell__mobile-sidebar .admin-shell__brand {
     flex: 1;

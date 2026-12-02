@@ -4,12 +4,14 @@ use App\Http\Controllers\Auth\AdminPasswordResetController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest:admin')->group(function () {
+Route::middleware(['auth:admin', 'admin.verified', 'admin.super-admin'])->group(function () {
     Route::get('register', [AuthController::class, 'showRegister'])
         ->name('register');
 
     Route::post('register', [AuthController::class, 'register']);
+});
 
+Route::middleware('guest:admin')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])
         ->name('login');
 

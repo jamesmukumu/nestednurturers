@@ -109,6 +109,9 @@ function AdminsIndex({ admins }) {
                         Current administrator accounts with access to the
                         workspace.
                     </p>
+                    <Button href={route("register")} variant="primary">
+                        Create admin
+                    </Button>
                 </header>
                 <div className="admins-directory">
                     <table>

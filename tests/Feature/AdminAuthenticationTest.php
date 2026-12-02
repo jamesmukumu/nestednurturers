@@ -6,14 +6,16 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('admin registration queues email verification without logging in', function () {
+test('only a verified super admin can register an admin and the actor stays signed in', function () {
     Mail::fake();
+    $actor = Admin::factory()->create(['isAdmin' => true]);
 
-    $this->get('/register')
+    $this->actingAs($actor, 'admin')
+        ->get('/register')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Auth/Register'));
 
-    $this->post('/register', [
+    $this->actingAs($actor, 'admin')->post('/register', [
         'name' => 'Taylor Writer',
         'email' => 'taylor@example.test',
         'phonenumber' => '+12025550123',
@@ -22,14 +24,17 @@ test('admin registration queues email verification without logging in', function
     ])->assertRedirect(route('admin.verification.notice'));
 
     $admin = Admin::where('email', 'taylor@example.test')->firstOrFail();
-    $this->assertGuest('admin');
+    $this->assertAuthenticatedAs($actor, 'admin');
     $this->assertSame($admin->id, session('pending_admin_verification_id'));
+    expect($admin->isAdmin)->toBeFalse();
     expect(Hash::check('secure-pass-123', $admin->password))->toBeTrue();
     Mail::assertQueued(EmailVerifierMailer::class, fn (EmailVerifierMailer $mail) => $mail->hasTo($admin->email));
 });
 
 test('admin registration validates schema fields and password confirmation', function () {
-    $this->from('/register')->post('/register', [
+    $actor = Admin::factory()->create(['isAdmin' => true]);
+
+    $this->actingAs($actor, 'admin')->from('/register')->post('/register', [
         'name' => '',
         'email' => 'bad-email',
         'phonenumber' => '',
@@ -37,6 +42,30 @@ test('admin registration validates schema fields and password confirmation', fun
         'password_confirmation' => 'different',
     ])->assertRedirect('/register')
         ->assertSessionHasErrors(['name', 'email', 'phonenumber', 'password']);
+});
+
+test('regular admins cannot register another admin', function () {
+    $actor = Admin::factory()->create(['isAdmin' => false]);
+
+    $this->actingAs($actor, 'admin')
+        ->get('/register')
+        ->assertForbidden();
+
+    $this->actingAs($actor, 'admin')
+        ->post('/register', [
+            'name' => 'Blocked Admin',
+            'email' => 'blocked@example.test',
+            'phonenumber' => '+12025550124',
+            'password' => 'secure-pass-123',
+            'password_confirmation' => 'secure-pass-123',
+        ])
+        ->assertForbidden();
+
+    expect(Admin::where('email', 'blocked@example.test')->exists())->toBeFalse();
+});
+
+test('guests cannot access admin registration', function () {
+    $this->get('/register')->assertRedirect('/login');
 });
 
 test('admins can log in with remember me and log out', function () {
