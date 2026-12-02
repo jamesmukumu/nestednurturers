@@ -120,11 +120,11 @@ async function navigate(page, pathname) {
             assert.equal(expected.sidebarTop, 0);
             assert.equal(expected.headerTop, 0);
             assert.equal(expected.navigationOverflows, false);
-            assert.equal(expected.navigationOverflowY, "hidden");
-            await page.setViewportSize({ width: 1440, height: 700 });
+            assert.equal(expected.navigationOverflowY, "auto");
+            await page.setViewportSize({ width: 1440, height: 420 });
             const compactSidebar = await sidebarState(page);
-            assert.equal(compactSidebar.navigationOverflows, false);
-            assert.equal(compactSidebar.navigationOverflowY, "hidden");
+            assert.equal(compactSidebar.navigationOverflows, true);
+            assert.equal(compactSidebar.navigationOverflowY, "auto");
             await page.setViewportSize({ width: 1440, height: 1000 });
             for (const route of [
                 "/dashboard/blogs/create",

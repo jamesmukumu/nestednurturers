@@ -2,17 +2,47 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { setHours, setMinutes } from "date-fns";
 
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form, Field, ErrorMessage, useFormikContext } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
-import { useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Toast } from "primereact/toast";
 import { CityAutocompleteField } from "./CityAutocompleteField";
 import Button from "@/Components/Button";
 
+const serverFields = {
+    consultationDate: "day",
+    phonenumber: "phone",
+    services_seeked: "services",
+    duration_of_support: "supportDuration",
+};
+
+function SubmissionFeedback({ formRef, toastRef }) {
+    const { submitCount, isSubmitting, errors } = useFormikContext();
+    const handled = useRef(0);
+
+    useEffect(() => {
+        if (isSubmitting || handled.current === submitCount) return;
+        handled.current = submitCount;
+        if (!submitCount) return;
+
+        const fields = formRef.current.querySelectorAll("[data-calendar-field], [name]");
+        for (const field of fields) {
+            const message = errors[field.dataset.calendarField || field.name];
+            if (!message) continue;
+            field.focus({ preventScroll: true });
+            (field.closest("fieldset") || field).scrollIntoView({ block: "center" });
+            toastRef.current?.replace({ severity: "error", detail: message });
+            break;
+        }
+    }, [submitCount, isSubmitting, errors, formRef, toastRef]);
+
+    return null;
+}
+
 export function Contact({ cities }) {
-    const [saving, setSaving] = useState(false);
-    let toastRef = useRef(null);
+    const formRef = useRef(null);
+    const toastRef = useRef(null);
     function getCurrentTime(timeZone) {
         return new Intl.DateTimeFormat("en-US", {
             timeZone,
@@ -54,9 +84,8 @@ export function Contact({ cities }) {
         return acc;
     }, {});
 
-    async function Submission(payload) {
+    async function Submission(payload, setErrors) {
         try {
-            setSaving(true);
             let response = await axios.post(`/api/submit/enquiry`, payload);
 
             if (response.data.message === "Enquiry Received") {
@@ -75,9 +104,20 @@ export function Contact({ cities }) {
                 return false;
             }
         } catch (error) {
-            console.error(error);
-
             const validationErrors = error.response?.data?.errors;
+            if (error.response?.status === 422 && validationErrors) {
+                const mapped = {};
+                for (const [key, messages] of Object.entries(validationErrors)) {
+                    const name = serverFields[key] || key;
+                    if (name === "day" || formRef.current.elements.namedItem(name)) {
+                        mapped[name] = Array.isArray(messages) ? messages[0] : messages;
+                    }
+                }
+                if (Object.keys(mapped).length) {
+                    setErrors(mapped);
+                    return false;
+                }
+            }
             const validationMessage = validationErrors
                 ? Object.values(validationErrors).flat()[0]
                 : null;
@@ -92,12 +132,10 @@ export function Contact({ cities }) {
             });
 
             return false;
-        } finally {
-            setSaving(false);
         }
     }
 
-    const FormCalendar = () => {
+    const renderForm = () => {
         const validationSchema = Yup.object({
             name: Yup.string()
                 .min(2, "Name must be at least 2 characters")
@@ -138,7 +176,7 @@ export function Contact({ cities }) {
             howHeard: "",
         };
 
-        const handleSubmit = async (values, { resetForm }) => {
+        const handleSubmit = async (values, { resetForm, setErrors }) => {
             let payload = {
                 email: values.email,
                 consultationDate: `${new Date(values.day)
@@ -155,7 +193,7 @@ export function Contact({ cities }) {
                 howHeard: values.howHeard,
             };
 
-            const success = await Submission(payload);
+            const success = await Submission(payload, setErrors);
 
             if (success) {
                 resetForm();
@@ -181,13 +219,18 @@ export function Contact({ cities }) {
                         setFieldTouched,
                         errors,
                         touched,
+                        isSubmitting,
                     }) => (
-                        <Form className="flex flex-col gap-4">
+                        <Form ref={formRef} noValidate className="flex flex-col gap-4">
+                            <SubmissionFeedback formRef={formRef} toastRef={toastRef} />
                             <div className="flex flex-col">
                                 <label className="mb-1 font-medium">
                                     Select Consultation Day & Time
                                 </label>
 
+                                <div data-calendar-field="day" tabIndex={-1} role="group"
+                                    aria-label="Consultation day and time"
+                                    aria-describedby={errors.day && touched.day ? "consultation-day-error" : undefined}>
                                 <DatePicker
                                     selected={values.day}
                                     onChange={(date) =>
@@ -211,6 +254,12 @@ export function Contact({ cities }) {
                                     dateFormat="MMMM d, yyyy h:mm aa"
                                     className="w-full border rounded-md p-2"
                                 />
+                                </div>
+                                {errors.day && touched.day && (
+                                    <div id="consultation-day-error" className="text-warn mt-1 text-sm">
+                                        {errors.day}
+                                    </div>
+                                )}
 
                                 <div>
                                     <label className="font-medium">
@@ -239,13 +288,8 @@ export function Contact({ cities }) {
                                             ),
                                         )}
                                     </Field>
+                                    <ErrorMessage name="timezone" component="div" className="text-warn mt-1 text-sm" />
                                 </div>
-
-                                {errors.day && touched.day && (
-                                    <div className="text-warn mt-1 text-sm">
-                                        {errors.day}
-                                    </div>
-                                )}
                             </div>
 
                             <div className="flex flex-col">
@@ -626,7 +670,7 @@ export function Contact({ cities }) {
 
                             <Button
                                 type="submit"
-                                loading={saving}
+                                loading={isSubmitting}
                                 loadingLabel="Processing consultation..."
                                 className="mt-2"
                             >
@@ -698,7 +742,7 @@ export function Contact({ cities }) {
 
             <div className="container mx-auto flex w-full flex-col items-center justify-center gap-10 px-3 md:items-stretch md:px-6 md:flex-row">
                 <div className="w-full md:flex-1">
-                    <FormCalendar />
+                    {renderForm()}
                 </div>
                 <div className="w-full md:flex-1">
                     <NextSteps />
