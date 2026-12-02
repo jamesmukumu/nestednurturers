@@ -429,10 +429,9 @@ function Dashboard({ dashboard }) {
                             >
                                 <div className="dashboard-stat__top">
                                     <span>{stat.label}</span>
-                                    <i
-                                        className={`dashboard-stat__icon pi ${stat.icon}`}
-                                        aria-hidden="true"
-                                    />
+                                    <span className="dashboard-stat__icon" aria-hidden="true">
+                                        <i className={`pi ${stat.icon}`} />
+                                    </span>
                                 </div>
                                 <strong>{number(stat.value)}</strong>
                                 <small>{stat.note}</small>
@@ -542,11 +541,10 @@ function Dashboard({ dashboard }) {
                                     href={action.href}
                                     className={`dashboard-shortcut dashboard-tone--${action.tone}`}
                                 >
-                                    <i
-                                        className={`dashboard-shortcut__icon pi ${action.icon}`}
-                                        aria-hidden="true"
-                                    />
-                                    <span>
+                                    <span className="dashboard-shortcut__icon" aria-hidden="true">
+                                        <i className={`pi ${action.icon}`} />
+                                    </span>
+                                    <span className="dashboard-shortcut__copy">
                                         <strong>{action.title}</strong>
                                         <small>{action.detail}</small>
                                     </span>
