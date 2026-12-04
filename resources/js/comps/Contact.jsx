@@ -674,7 +674,7 @@ export function Contact({ cities }) {
                                 loadingLabel="Processing consultation..."
                                 className="mt-2"
                             >
-                                Consult
+                                Book Now
                             </Button>
                         </Form>
                     )}
