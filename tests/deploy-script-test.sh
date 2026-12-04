@@ -18,6 +18,12 @@ git() {
         esac
     fi
     case "$1" in
+        checkout)
+            [[ $(umask) == 0022 ]] || { echo 'Checkout inherited restrictive permissions' >&2; return 1; }
+            mkdir -p app/Http/Controllers
+            printf '<?php\n' > app/Http/Controllers/PermissionProbe.php
+            [[ $(stat -c '%a' app/Http/Controllers/PermissionProbe.php) == 644 ]]
+            ;;
         init) mkdir -p "$2/.git" ;;
         rev-parse)
             if [[ ${TEST_FAILURE:-} == stale ]]; then echo wrong; else echo "$sha"; fi
@@ -34,6 +40,8 @@ if [[ "$*" == *"run --rm -T --no-deps --entrypoint sh db -c"* ]]; then
         exit 2
     fi
     echo 'CREATE TABLE example (id int);'
+elif [[ "$*" == *'--user www-data app sh -c'* && ${TEST_FAILURE:-} == permissions ]]; then
+    exit 1
 elif [[ "$*" == *"migrate:status --pending=1"* && ${TEST_FAILURE:-} == pending ]]; then
     exit 1
 elif [[ "$*" == *"exec -T queue pgrep"* && ${TEST_FAILURE:-} == process ]]; then
@@ -85,7 +93,7 @@ run_case() {
 }
 
 if [[ $# -eq 0 ]]; then
-    set -- success stale backup pending process image health
+    set -- success stale backup pending process image health permissions
 fi
 for case_name in "$@"; do
     run_case "$case_name"
@@ -128,7 +136,7 @@ if grep -q '^docker compose build' "$TEST_LOG"; then
 fi
 echo 'PASS: nonempty target and missing environment are rejected'
 
-if [[ $# -eq 7 && "$1" == success ]]; then
+if [[ $# -eq 8 && "$1" == success ]]; then
     command git -C "$tmp/app" init -q
     command git -C "$tmp/app" config user.name "Deployment test"
     command git -C "$tmp/app" config user.email "deploy-test@example.invalid"
@@ -147,6 +155,7 @@ if [[ $# -eq 7 && "$1" == success ]]; then
     [[ $(cat "$tmp/app/untracked") == preserve && $(cat "$tmp/app/ignored") == preserve ]]
     patches=("$HOME"/vps-local-changes-*.patch)
     [[ ${#patches[@]} -eq 1 && -s "${patches[0]}" ]]
+    [[ $(stat -c '%a' "${patches[0]}") == 600 ]]
     command git -C "$tmp/app" apply --check "${patches[0]}"
     grep -q '^+staged' "${patches[0]}"
     grep -q '^+unstaged' "${patches[0]}"

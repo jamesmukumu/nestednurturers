@@ -64,7 +64,15 @@ RUN mkdir -p \
         bootstrap/cache \
     && ln -sfn ../storage/app/public public/storage \
     && php artisan package:discover --ansi \
+    && chmod 755 /var/www/html \
+    && find app bootstrap config database public resources routes vendor -type d -exec chmod 755 {} + \
+    && find app bootstrap config database public resources routes -type f -exec chmod 644 {} + \
+    && find vendor -type f -exec chmod a+r {} + \
+    && chmod 644 artisan \
     && chown -R www-data:www-data storage bootstrap/cache
+
+RUN su -s /bin/sh www-data -c \
+    'unreadable=$(find app bootstrap config database public resources routes vendor -type f ! -readable -print -quit) && test -z "$unreadable" && blocked=$(find app bootstrap config database public resources routes vendor -type d ! -executable -print -quit) && test -z "$blocked" && php artisan --version'
 
 ENTRYPOINT ["/var/www/html/docker/app-entrypoint.sh"]
 CMD ["php-fpm"]

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Git checkout and generated application files must be readable by PHP-FPM.
+umask 022
+
 if [[ $# -lt 2 || $# -gt 3 || "$1" != /* || "$1" == / || ! "$2" =~ ^[0-9a-f]{40}$ ]]; then
     echo "Usage: deploy.sh /absolute/app/directory 40-character-commit-sha [repository-url]" >&2
     exit 1
@@ -50,7 +53,8 @@ if [[ -n "$tracked_status" ]]; then
             exit 1
         fi
     done
-    umask 077
+    # mktemp creates the saved patch with mode 0600 without changing the
+    # deployment's umask for the checkout that follows.
     patch_file=$(mktemp "$HOME/vps-local-changes-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX.patch")
     git diff --binary HEAD > "$patch_file"
     if [[ ! -s "$patch_file" ]]; then
@@ -79,6 +83,10 @@ docker compose config --quiet < /dev/null
 
 echo "==> Building application images"
 docker compose build app queue scheduler web ssr < /dev/null
+
+echo "==> Checking application code access as PHP-FPM user"
+docker compose run --rm -T --no-deps --user www-data app \
+    sh -c 'unreadable=$(find app bootstrap config database public resources routes vendor -type f ! -readable -print -quit) && test -z "$unreadable" && blocked=$(find app bootstrap config database public resources routes vendor -type d ! -executable -print -quit) && test -z "$blocked" && php artisan --version' < /dev/null
 
 echo "==> Backing up database"
 database_host=$(docker compose run --rm -T --no-deps app php -r 'echo getenv("DB_HOST");' < /dev/null)
