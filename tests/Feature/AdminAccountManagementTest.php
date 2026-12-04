@@ -27,7 +27,9 @@ test('directory account actions require elevated authenticated verified admins',
     $this->patch($path, directoryPayload($target))->assertForbidden();
     $this->delete($path)->assertForbidden();
     $this->actingAs(Admin::factory()->create(['email_verified_at' => null]), 'admin');
+    $this->get($path.'/edit')->assertRedirect();
     $this->patch($path, directoryPayload($target))->assertRedirect();
+    $this->delete($path)->assertRedirect();
     $this->assertModelExists($target);
 });
 
@@ -77,10 +79,10 @@ test('directory rejects self editing and deletion and missing targets', function
     $this->assertModelExists($actor);
 });
 
-test('deleting an admin preserves and transfers all content and images and consultation history', function (bool $elevated) {
+test('deleting an admin preserves and transfers all content and images and consultation history', function () {
     Storage::fake('public');
     $actor = Admin::factory()->create();
-    $target = Admin::factory()->create(['isAdmin' => $elevated]);
+    $target = Admin::factory()->create(['isAdmin' => false]);
     $category = BlogCategory::factory()->create(['admins_id' => $target->id]);
     $blog = Blog::factory()->create(['admins_id' => $target->id, 'blog_categories_id' => $category->id, 'image_path' => 'blogs/keep.jpg', 'is_published' => true]);
     $service = Services::factory()->create(['admins_id' => $target->id]);
@@ -109,11 +111,25 @@ test('deleting an admin preserves and transfers all content and images and consu
     $this->withSession([Auth::guard('admin')->getName() => $target->id]);
     Auth::forgetGuards();
     $this->get('/dashboard')->assertRedirect('/login');
-})->with([false, true]);
+});
+
+test('superadmins cannot be deleted even with a direct request', function () {
+    $actor = Admin::factory()->create(['isAdmin' => true]);
+    $target = Admin::factory()->create(['isAdmin' => true]);
+    $category = BlogCategory::factory()->create(['admins_id' => $target->id]);
+    $blog = Blog::factory()->create(['admins_id' => $target->id, 'blog_categories_id' => $category->id]);
+    $service = Services::factory()->create(['admins_id' => $target->id]);
+
+    $this->actingAs($actor, 'admin')->delete('/dashboard/admins/'.$target->id)->assertForbidden();
+    $this->assertModelExists($target);
+    foreach ([$category, $blog, $service] as $record) {
+        expect($record->fresh()->admins_id)->toBe($target->id);
+    }
+});
 
 test('a failed account deletion rolls back content ownership transfers', function () {
     $actor = Admin::factory()->create();
-    $target = Admin::factory()->create();
+    $target = Admin::factory()->create(['isAdmin' => false]);
     $category = BlogCategory::factory()->create(['admins_id' => $target->id]);
     $blog = Blog::factory()->create(['admins_id' => $target->id, 'blog_categories_id' => $category->id]);
     $service = Services::factory()->create(['admins_id' => $target->id]);

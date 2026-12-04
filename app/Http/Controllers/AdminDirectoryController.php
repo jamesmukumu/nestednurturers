@@ -49,13 +49,14 @@ class AdminDirectoryController extends Controller
     {
         abort_if($request->user('admin')->getKey() === (int) $admin, 403);
         DB::transaction(function () use ($request, $admin) {
-            // Consistent lock order prevents two elevated admins deleting each other.
+            // Lock both accounts before checking roles or transferring content.
             $accounts = Admin::query()->whereIn('id', [$request->user('admin')->getKey(), $admin])
                 ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $actor = $accounts->get($request->user('admin')->getKey());
             abort_unless($actor?->isAdmin && $actor->hasVerifiedEmail(), 403);
             $target = $accounts->get($admin);
             abort_unless($target, 404);
+            abort_if($target->isAdmin, 403, 'Superadmin accounts cannot be deleted.');
             foreach (['blogs', 'blogCategories', 'services'] as $relation) {
                 $target->{$relation}()->update(['admins_id' => $actor->getKey()]);
             }
