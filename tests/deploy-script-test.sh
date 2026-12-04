@@ -29,6 +29,10 @@ echo "docker $*" >> "$TEST_LOG"
 while IFS= read -r _; do :; done
 if [[ "$*" == *"run --rm -T --no-deps --entrypoint sh db -c"* ]]; then
     [[ ${TEST_FAILURE:-} != backup ]] || exit 1
+    if [[ "$*" != *"--column-statistics=0"* ]]; then
+        echo "Unknown table COLUMN_STATISTICS: compatible dump option required" >&2
+        exit 2
+    fi
     echo 'CREATE TABLE example (id int);'
 elif [[ "$*" == *"migrate:status --pending=1"* && ${TEST_FAILURE:-} == pending ]]; then
     exit 1

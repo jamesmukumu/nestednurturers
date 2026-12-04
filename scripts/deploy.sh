@@ -89,7 +89,7 @@ backup_dir="storage/backups/database"
 mkdir -p "$backup_dir"
 backup_file="$backup_dir/$(date -u +%Y%m%dT%H%M%SZ)-before-${deploy_sha}.sql.gz"
 docker compose run --rm -T --no-deps --entrypoint sh db -c \
-    'exec mysqldump --host="$MYSQL_HOST" --port="$MYSQL_TCP_PORT" --no-tablespaces --set-gtid-purged=OFF --single-transaction --quick --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+    'exec mysqldump --host="$MYSQL_HOST" --port="$MYSQL_TCP_PORT" --column-statistics=0 --no-tablespaces --set-gtid-purged=OFF --single-transaction --quick --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
     < /dev/null | gzip > "$backup_file"
 test -s "$backup_file"
 gzip -t "$backup_file"
