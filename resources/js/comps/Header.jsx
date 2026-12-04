@@ -6,7 +6,8 @@ import Button from '@/Components/Button';
 import './Header.css';
 
 export function Header() {
-  const { url } = usePage();
+  const { url, props: { navigationServices = [] } } = usePage();
+  const hasServices = navigationServices.length > 0;
   const currentPath = url.split("?")[0];
   const [showSideMenu, setShowSideMenu] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -103,7 +104,14 @@ export function Header() {
 
           <div
   className="relative"
-  onMouseEnter={() => setOpenDropdown("hotels")}
+  onMouseEnter={() => hasServices && setOpenDropdown("services")}
+  onFocus={() => hasServices && setOpenDropdown("services")}
+  onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpenDropdown(null);
+  }}
+  onKeyDown={(event) => {
+    if (event.key === "Escape") setOpenDropdown(null);
+  }}
   onMouseLeave={() => setOpenDropdown(null)}
 >
   {/* Hover wrapper (IMPORTANT) */}
@@ -115,54 +123,26 @@ export function Header() {
       className={`flex items-center gap-2 ${linkClass("/services")}`}
     >
       Services
-      <i
-        className={`fa-solid fa-chevron-down text-xs transition-transform duration-200 ${
-          openDropdown === "hotels" ? "rotate-180" : ""
-        }`}
-      />
+      {hasServices && (
+        <i aria-hidden="true"
+          className={`fa-solid fa-chevron-down text-xs transition-transform duration-200 ${openDropdown === "services" ? "rotate-180" : ""}`}
+        />
+      )}
     </a>
 
     {/* Dropdown */}
-    {openDropdown === "hotels" && (
+    {hasServices && openDropdown === "services" && (
       <div className="absolute left-0 top-full pt-2">
         <div className="w-56 rounded-xl bg-white shadow-xl z-50">
           <ul className="py-2 text-sm">
-            <li>
-              <a
-              aria-label="services-page"
-                href="/services"
-                className="block px-4 py-2 hover:bg-gray-100 transition"
-              >
-                Birth Support
-              </a>
-            </li>
-            <li>
-              <a
-                href="/services"
-                aria-label="services-page"
-                className="block px-4 py-2 hover:bg-gray-100 transition"
-              >
-                Postpartum Support
-              </a>
-            </li>
-            <li>
-              <a
-                href="/services"
-                aria-label="services-page"
-                className="block px-4 py-2 hover:bg-gray-100 transition"
-              >
-                Sibling Support
-              </a>
-            </li>
-            <li>
-              <a
-                href="/services"
-                aria-label="services-page"
-                className="block px-4 py-2 hover:bg-gray-100 transition"
-              >
-                Night Doula Care
-              </a>
-            </li>
+            {navigationServices.map((service) => (
+              <li key={service.id}>
+                <a href={`/services#service-${encodeURIComponent(service.slug)}`}
+                  className="block px-4 py-2 transition hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pr">
+                  {service.title}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
@@ -216,8 +196,22 @@ export function Header() {
         ['/', 'Home'], ['/services', 'Services'], ['/about', 'About'],
         ['/faq', 'FAQ'], ['/blogs', 'Blogs'], ['/pricing', 'Pricing'], ['/contact', 'Contact Us'],
       ].map(([href, label]) => (
+        <React.Fragment key={href}>
         <a key={href} href={href} aria-current={isActive(href) ? 'page' : undefined}
           onClick={() => setShowSideMenu(false)}>{label}</a>
+        {href === '/services' && hasServices && (
+          <ul className="space-y-3 border-l border-gray-200 pl-4 text-sm">
+            {navigationServices.map((service) => (
+              <li key={service.id}>
+                <a href={`/services#service-${encodeURIComponent(service.slug)}`}
+                  onClick={() => setShowSideMenu(false)}>
+                  {service.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        </React.Fragment>
       ))}
     </nav>
 

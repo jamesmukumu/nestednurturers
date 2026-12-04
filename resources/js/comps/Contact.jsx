@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 import { Toast } from "primereact/toast";
 import { CityAutocompleteField } from "./CityAutocompleteField";
 import Button from "@/Components/Button";
+import { usePage } from "@inertiajs/react";
 
 const serverFields = {
     consultationDate: "day",
@@ -41,6 +42,7 @@ function SubmissionFeedback({ formRef, toastRef }) {
 }
 
 export function Contact({ cities }) {
+    const { serviceOptions = [] } = usePage().props;
     const formRef = useRef(null);
     const toastRef = useRef(null);
     function getCurrentTime(timeZone) {
@@ -447,29 +449,29 @@ export function Contact({ cities }) {
 
 
 
-                            <fieldset className="grid grid-cols-2 gap-x-6 gap-y-2">
+                            <fieldset className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
                                 <legend className="col-span-full mb-2 text-sm font-medium text-gray-900">
                                     What services are you looking for? {''}
                                 <span aria-hidden="true">*</span>
                                 </legend>
 
-                                {[
-                                    "Postpartum Day support",
-                                    "Postpartum Night support",
-                                    "Sleep training service & consultation",
-                                    "Special need sleep training consultation",
-                                ].map((service) => {
+                                {serviceOptions.length === 0 && (
+                                    <p className="col-span-full text-sm text-gray-600">
+                                        No services are currently available for booking. Please call us or email us to discuss support for your family.
+                                    </p>
+                                )}
+                                {serviceOptions.map(({ id, title: service }) => {
                                     const isChecked =
                                         values.services.includes(service);
 
                                     return (
                                         <label
-                                            key={service}
-                                            htmlFor={service}
-                                            className="inline-flex cursor-pointer items-center whitespace-nowrap"
+                                            key={id}
+                                            htmlFor={`consultation-service-${id}`}
+                                            className="inline-flex cursor-pointer items-start"
                                         >
                                             <input
-                                                id={service}
+                                                id={`consultation-service-${id}`}
                                                 name="services"
                                                 type="checkbox"
                                                 value={service}

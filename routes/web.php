@@ -11,6 +11,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\EnquiryStatusController;
 use App\Http\Controllers\PublicBlogController;
+use App\Http\Controllers\PublicServicesController;
 use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -33,10 +34,7 @@ Route::get('/faq', function () {
 Route::get('/pricing', function () {
     return Inertia::render('Pricing');
 });
-Route::get('/services', function () {
-
-    return Inertia::render('Services');
-});
+Route::get('/services', [PublicServicesController::class, 'index'])->name('public.services.index');
 Route::get('/about', function () {
     return Inertia::render('About');
 });

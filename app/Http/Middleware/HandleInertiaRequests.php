@@ -3,8 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Models\Consultation;
+use App\Models\Services;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -35,6 +37,24 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'serviceOptions' => fn () => Services::query()
+                ->published()
+                ->orderBy('title')
+                ->get(['id', 'title']),
+            'navigationServices' => fn () => Services::query()
+                ->published()
+                ->orderBy('title')
+                ->limit(4)
+                ->get(['id', 'title', 'slug', 'meta_overview', 'meta_description', 'image_path'])
+                ->map(fn (Services $service) => [
+                    'id' => $service->id,
+                    'title' => $service->title,
+                    'slug' => $service->slug,
+                    'display_overview' => $service->display_overview,
+                    'image_url' => $service->image_path !== ''
+                        ? Storage::disk('public')->url($service->image_path)
+                        : null,
+                ]),
             'uscities' => fn() => collect(
                 json_decode(
                     file_get_contents(config('cities.path').'/us_cities_states.json'),
