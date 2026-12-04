@@ -173,7 +173,7 @@ export default function Services({ services = [], uscities }) {
                     </div>
 
                     {services.length > 0 ? (
-                        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="services-grid">
                             {services.map((service) => (
                                 <ServiceCard key={service.id} service={service} />
                             ))}
