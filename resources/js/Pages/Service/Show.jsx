@@ -48,7 +48,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                             <p className="service-detail__eyebrow">Nested Nurturers · Bay Area &amp; Beyond</p>
                             <h1 id="service-title">{service.title}</h1>
                             {service.display_overview && <p className="service-detail__intro">{service.display_overview}</p>}
-                            <Button href="/contact" size="lg">Book Now</Button>
+                            <Button href="/contact" size="lg" className="service-detail__booking">Book Now</Button>
                         </div>
                     </div>
                 </section>
@@ -61,7 +61,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                                 <p className="service-detail__eyebrow">Care, with you in mind</p>
                                 <h2 id="service-description-title">{service.title}</h2>
                                 <div className="service-detail__rich-text" dangerouslySetInnerHTML={{ __html: service.description }} />
-                                <Button href="/contact">Book Now</Button>
+                                <Button href="/contact" className="service-detail__booking">Book Now</Button>
                             </div>
                         </article>
                     </div>
@@ -76,12 +76,11 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                         <div className="service-detail__values-grid">
                             {values.map(([icon, title, text]) => (
                                 <article className="service-detail__value" key={title}>
-                                    <span className="service-detail__value-icon" aria-hidden="true"><i className={icon} /></span>
+                                    <i className={`service-detail__value-icon ${icon}`} aria-hidden="true" />
                                     <div><h3>{title}</h3><p>{text}</p></div>
                                 </article>
                             ))}
                         </div>
-                        <div className="service-detail__actions"><Button href="/about" variant="secondary">Get to know us</Button><Button href="/contact">Book Now</Button></div>
                     </div>
                 </section>
 
@@ -102,7 +101,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                             <h3>Let's find the support that fits.</h3>
                             <p>Have questions about availability or where we serve? Reach out and tell us what you need.</p>
                             <a href="mailto:info@nestednurturers.com">info@nestednurturers.com</a>
-                            <Button href="/contact">Book Now</Button>
+                            <Button href="/contact" className="service-detail__booking">Book Now</Button>
                         </aside>
                     </div>
                 </section>
@@ -112,7 +111,6 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                         <div className="service-detail__container">
                             <div className="service-detail__heading"><p className="service-detail__eyebrow">Support for your family</p><h2 id="related-heading">Explore our other services</h2></div>
                             <div className="services-grid">{relatedServices.map((related) => <ServiceCard key={related.id} service={related} />)}</div>
-                            <div className="service-detail__actions"><Button href="/services" variant="secondary">View all services</Button></div>
                         </div>
                     </section>
                 )}
