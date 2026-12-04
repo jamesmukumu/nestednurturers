@@ -22,6 +22,7 @@ const { chromium } = require('playwright');
         for (const width of [1440, 390]) {
             await page.setViewportSize({ width, height: 900 });
             const protectedRow = page.locator('tbody tr').filter({ hasText: 'qa.superadmin@example.test' });
+            await protectedRow.getByRole('link', { name: 'Edit QA Superadmin', exact: true }).waitFor();
             assert.equal(await protectedRow.getByRole('button', { name: /^Delete / }).count(), 0);
             assert.equal(await protectedRow.getByRole('link', { name: 'Edit QA Superadmin', exact: true }).count(), 1);
             assert.match(await protectedRow.innerText(), /Superadmin/);
