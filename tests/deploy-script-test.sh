@@ -103,7 +103,7 @@ TEST_DB_HOST=srv1618.hstgr.io run_case success
 if grep -q 'compose up.* db$' "$TEST_LOG"; then
     echo 'Started local database for external database deployment' >&2; exit 1
 fi
-grep -q -- '--host="$MYSQL_HOST" --port="$MYSQL_TCP_PORT"' "$TEST_LOG"
+grep -Fq -- "--host=\"\$MYSQL_HOST\" --port=\"\$MYSQL_TCP_PORT\"" "$TEST_LOG"
 echo 'PASS: external database uses configured backup host without starting local MySQL'
 
 mkdir -p "$tmp/occupied"
