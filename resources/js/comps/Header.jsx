@@ -137,7 +137,7 @@ export function Header() {
           <ul className="py-2 text-sm">
             {navigationServices.map((service) => (
               <li key={service.id}>
-                <a href={`/services#service-${encodeURIComponent(service.slug)}`}
+                <a href={`/service/${encodeURIComponent(service.slug)}`}
                   className="block px-4 py-2 transition hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pr">
                   {service.title}
                 </a>
@@ -203,7 +203,7 @@ export function Header() {
           <ul className="space-y-3 border-l border-gray-200 pl-4 text-sm">
             {navigationServices.map((service) => (
               <li key={service.id}>
-                <a href={`/services#service-${encodeURIComponent(service.slug)}`}
+                <a href={`/service/${encodeURIComponent(service.slug)}`}
                   onClick={() => setShowSideMenu(false)}>
                   {service.title}
                 </a>

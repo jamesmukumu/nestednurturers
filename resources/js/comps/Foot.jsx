@@ -160,7 +160,7 @@ export function Footer() {
                     <a href="/" class="mt-2">
                         <img
                             class="w-auto h-14"
-                            src="images/bottom-logo.jpeg"
+                            src="/images/bottom-logo.jpeg"
                             alt="logo"
                         />
                     </a>

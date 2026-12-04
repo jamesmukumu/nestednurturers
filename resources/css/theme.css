@@ -1,4 +1,5 @@
 :root {
+    --app-font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
     color-scheme: light;
     --app-page: #f8f9fb;
     --app-surface: #f2f4f7;
@@ -100,8 +101,22 @@ html body {
 }
 
 body {
+    font-family: var(--app-font-family);
     font-size: 1rem;
     line-height: 1.5;
+}
+
+/* Keep shared widgets and form controls on the same typeface as page content. */
+.p-component,
+.p-inputtext,
+.react-datepicker,
+.jodit-container,
+.jodit-wysiwyg {
+    font-family: var(--app-font-family);
+}
+
+button, input, select, textarea {
+    font-family: inherit;
 }
 
 input[type="checkbox"].app-checkbox,

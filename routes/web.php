@@ -35,6 +35,7 @@ Route::get('/pricing', function () {
     return Inertia::render('Pricing');
 });
 Route::get('/services', [PublicServicesController::class, 'index'])->name('public.services.index');
+Route::get('/service/{slug}', [PublicServicesController::class, 'show'])->name('public.services.show');
 Route::get('/about', function () {
     return Inertia::render('About');
 });

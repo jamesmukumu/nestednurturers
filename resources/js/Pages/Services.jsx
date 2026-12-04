@@ -149,7 +149,7 @@ export default function Services({ services = [], uscities }) {
                         href="/contact"
                         className="mb-2"
                     >
-                        BOOK YOUR CONSULTATION
+                        Book Now
                     </Button>
                 </div>
             </section>
@@ -157,7 +157,7 @@ export default function Services({ services = [], uscities }) {
             <section className="w-full bg-white py-16 md:py-24">
                 <div className="mx-auto max-w-7xl px-6 lg:px-8">
                     <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-                        <h2 className="font-serif text-5xl font-light text-gray-900 mb-4 tracking-wide">
+                        <h2 className="text-5xl font-light text-gray-900 mb-4 tracking-wide">
                             What We Offer
                         </h2>
                         <p className="pt-5 leading-relaxed text-lg text-gray-700">

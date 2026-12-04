@@ -3,6 +3,7 @@
 use App\Models\Admin;
 use App\Models\Blog;
 use App\Models\BlogCategory;
+use App\Models\Services;
 use Illuminate\Support\Facades\Cache;
 
 function sitemapLocations(string $xml): array
@@ -81,4 +82,48 @@ test('large sitemaps are split into an index and bounded pages', function () {
         ->toContain('https://nestednurturers.com/blog/second')
         ->not->toContain('https://nestednurturers.com/blogs');
     $this->get('/sitemap-3.xml')->assertNotFound();
+});
+
+test('sitemap includes only published services and reflects publishing slug and deletion changes', function () {
+    Cache::flush();
+    $service = Services::factory()->create(['published' => true, 'slug' => 'birth-support']);
+    $draft = Services::factory()->create(['published' => false, 'slug' => 'draft-support']);
+    $response = $this->get('/sitemap.xml')->assertOk();
+    expect(sitemapLocations($response->getContent()))
+        ->toContain('https://nestednurturers.com/service/birth-support')
+        ->not->toContain('https://nestednurturers.com/service/draft-support');
+    $response->assertSee($service->updated_at->toW3cString(), false);
+
+    $draft->update(['published' => true]);
+    expect(sitemapLocations($this->get('/sitemap.xml')->getContent()))->toContain('https://nestednurturers.com/service/draft-support');
+    $draft->update(['slug' => 'updated-support']);
+    expect(sitemapLocations($this->get('/sitemap.xml')->getContent()))
+        ->toContain('https://nestednurturers.com/service/updated-support')
+        ->not->toContain('https://nestednurturers.com/service/draft-support');
+    $service->update(['published' => false]);
+    expect(sitemapLocations($this->get('/sitemap.xml')->getContent()))->not->toContain('https://nestednurturers.com/service/birth-support');
+    $draft->delete();
+    expect(sitemapLocations($this->get('/sitemap.xml')->getContent()))->not->toContain('https://nestednurturers.com/service/updated-support');
+});
+
+test('sitemap pagination covers mixed blog and service records without duplicate entries', function () {
+    Cache::flush();
+    config(['sitemap.blogs_per_page' => 2]);
+    Blog::factory()->create(['is_published' => true, 'slug' => 'published-blog']);
+    foreach (['first-care', 'second-care', 'third-care'] as $slug) {
+        Services::factory()->create(['published' => true, 'slug' => $slug]);
+    }
+
+    expect(sitemapLocations($this->get('/sitemap.xml')->getContent()))->toHaveCount(2);
+    $first = sitemapLocations($this->get('/sitemap-1.xml')->assertOk()->getContent());
+    $second = sitemapLocations($this->get('/sitemap-2.xml')->assertOk()->getContent());
+    expect($first)->toHaveCount(9)->toContain('https://nestednurturers.com/blog/published-blog', 'https://nestednurturers.com/service/first-care');
+    expect($second)->toHaveCount(2)->toContain('https://nestednurturers.com/service/second-care', 'https://nestednurturers.com/service/third-care');
+    expect(array_intersect($first, $second))->toBe([]);
+    $this->get('/sitemap-3.xml')->assertNotFound();
+
+    config(['sitemap.include_blogs' => false]);
+    $first = sitemapLocations($this->get('/sitemap-1.xml')->assertOk()->getContent());
+    expect($first)->toContain('https://nestednurturers.com/service/first-care', 'https://nestednurturers.com/service/second-care')
+        ->not->toContain('https://nestednurturers.com/blog/published-blog');
 });

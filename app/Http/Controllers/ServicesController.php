@@ -22,7 +22,8 @@ class ServicesController extends Controller
         $services = $admin->services()
             ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
             ->latest()
-            ->paginate(10)
+            ->orderByDesc('id')
+            ->paginate(5)
             ->withQueryString()
             ->through(fn (Services $service) => $this->present($service));
 

@@ -158,7 +158,7 @@ schema={{
           </section>
 <section>
 <div className="text-center mb-20">
-<h2 className="font-serif text-5xl font-light text-gray-900 mb-4 tracking-wide">
+<h2 className="text-5xl font-light text-gray-900 mb-4 tracking-wide">
 Frequently Asked Questions
 
         </h2>

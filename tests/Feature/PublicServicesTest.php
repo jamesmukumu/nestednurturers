@@ -109,3 +109,39 @@ test('public service content reflects edits and publishing changes on the next r
     $this->get('/services')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->has('services', 0)->has('navigationServices', 0)->has('serviceOptions', 0));
 });
+
+test('published service detail renders safe full content and published related services', function () {
+    $service = Services::factory()->create([
+        'published' => true,
+        'meta_description' => '<p>Full <strong>support</strong>.</p><script>alert(1)</script><img src=x onerror=alert(1)><a href="javascript:alert(1)">Unsafe</a><ul><li>Care plan</li></ul>',
+    ]);
+    Services::factory()->create(['published' => false]);
+    Services::factory()->count(4)->create(['published' => true]);
+
+    $this->get('/service/'.$service->slug)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Service/Show')
+        ->where('service.id', $service->id)
+        ->where('service.image_url', Storage::disk('public')->url($service->image_path))
+        ->where('service.description', fn ($html) => str_contains($html, '<strong>support</strong>')
+            && str_contains($html, '<li>Care plan</li>')
+            && ! str_contains($html, '<script') && ! str_contains($html, 'onerror') && ! str_contains($html, 'javascript:'))
+        ->has('relatedServices', 3)
+        ->where('relatedServices', fn ($related) => collect($related)->every(fn ($item) => $item['id'] !== $service->id
+            && Services::find($item['id'])->published)));
+});
+
+test('draft and unknown service slugs return the public 404 page', function () {
+    $draft = Services::factory()->create(['published' => false]);
+    foreach ([$draft->slug, 'missing-service'] as $slug) {
+        $this->get('/service/'.$slug)->assertNotFound()->assertInertia(fn (Assert $page) => $page
+            ->component('Errors/NotFound')->missing('service'));
+    }
+});
+
+test('service detail supports no image or related services and stops serving unpublished records', function () {
+    $service = Services::factory()->create(['published' => true, 'image_path' => '']);
+    $this->get('/service/'.$service->slug)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('service.image_url', null)->has('relatedServices', 0));
+    $service->update(['published' => false]);
+    $this->get('/service/'.$service->slug)->assertNotFound();
+});

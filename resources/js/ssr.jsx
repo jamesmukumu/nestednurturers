@@ -22,6 +22,8 @@ const publicPages = import.meta.glob([
     "./Pages/Home.jsx",
     "./Pages/Pricing.jsx",
     "./Pages/Services.jsx",
+    "./Pages/Service/Show.jsx",
+    "./Pages/Errors/NotFound.jsx",
 ]);
 
 createServer((page) =>

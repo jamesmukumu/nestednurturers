@@ -23,7 +23,8 @@ class BlogController extends Controller
             ->with(['category', 'admin'])
             ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
             ->latest()
-            ->paginate(10)
+            ->orderByDesc('id')
+            ->paginate(5)
             ->withQueryString()
             ->through(fn (Blog $blog) => $this->present($blog));
 

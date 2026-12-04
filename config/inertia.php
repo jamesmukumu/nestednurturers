@@ -38,6 +38,8 @@ return [
             'Home',
             'Pricing',
             'Services',
+            'Service/Show',
+            'Errors/NotFound',
         ],
 
     ],
