@@ -1,5 +1,11 @@
 # Admin browser regressions
 
+`node tests/browser/admin-directory.cjs` uses the same disposable fixtures and
+`SIDEBAR_TEST_*` settings below with `PORTAL_TEST_ALLOW_WRITES=1`. It checks
+superadmin protection, edit controls, the reused trash icon, confirmation/cancel,
+and ordinary-admin editing/deletion at desktop and mobile widths. Run it on fresh
+fixtures because it deletes QA Writer.
+
 ## Category, account, and complete editor controls
 
 `admin-management.cjs` writes and deletes disposable fixtures. Create a fresh SQLite

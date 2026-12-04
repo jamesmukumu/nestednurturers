@@ -132,8 +132,8 @@ function AdminsIndex({ admins }) {
                                     <td>{admin.email}</td>
                                     <td>
                                         {admin.isAdmin
-                                            ? "Administrator"
-                                            : "Admin account"}
+                                            ? "Superadmin"
+                                            : "Admin"}
                                     </td>
                                     <td>
                                         {admin.emailVerified
@@ -165,22 +165,25 @@ function AdminsIndex({ admins }) {
                                                         aria-hidden="true"
                                                     />
                                                 </Button>
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    iconOnly
-                                                    aria-label={`Delete ${admin.name}`}
-                                                    onClick={() => {
-                                                        setDeleting(admin);
-                                                        setDeleteVisible(true);
-                                                        setError("");
-                                                    }}
-                                                >
-                                                    <i
-                                                        className="pi pi-trash"
-                                                        aria-hidden="true"
-                                                    />
-                                                </Button>
+                                                {!admin.isAdmin && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="danger"
+                                                        size="sm"
+                                                        iconOnly
+                                                        aria-label={`Delete ${admin.name}`}
+                                                        onClick={() => {
+                                                            setDeleting(admin);
+                                                            setDeleteVisible(true);
+                                                            setError("");
+                                                        }}
+                                                    >
+                                                        <i
+                                                            className="pi pi-trash"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </Button>
+                                                )}
                                             </div>
                                         )}
                                     </td>

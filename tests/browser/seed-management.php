@@ -16,6 +16,10 @@ $actor = App\Models\Admin::factory()->create([
 $target = App\Models\Admin::factory()->create([
     'name' => 'QA Writer', 'email' => 'qa.writer@example.test', 'password' => 'password', 'phonenumber' => '+14155551001', 'isAdmin' => false,
 ]);
+App\Models\Admin::factory()->create([
+    'name' => 'QA Superadmin', 'email' => 'qa.superadmin@example.test',
+    'phonenumber' => '+14155551002', 'isAdmin' => true,
+]);
 $category = App\Models\BlogCategory::factory()->create(['admins_id' => $actor->id, 'title' => 'QA Used Category']);
 $blog = App\Models\Blog::factory()->create(['admins_id' => $actor->id, 'blog_categories_id' => $category->id, 'title' => 'QA Article']);
 $service = App\Models\Services::factory()->create(['admins_id' => $actor->id, 'title' => 'QA Service']);
