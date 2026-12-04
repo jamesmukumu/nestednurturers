@@ -51,7 +51,7 @@
 }
 
 .service-card__book {
-    justify-self: start;
+    justify-self: center;
     align-self: end;
 }
 

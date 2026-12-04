@@ -60,16 +60,17 @@
 .service-detail__rich-text ul { list-style: disc; }
 .service-detail__rich-text ol { list-style: decimal; }
 .service-detail__rich-text h2, .service-detail__rich-text h3, .service-detail__rich-text h4 { margin: 1.5rem 0 0.75rem; font-size: 1.4rem; }
-.service-detail__rich-text a, .service-detail__support-note > a { color: #39566f; text-decoration: underline; text-underline-offset: 3px; }
+.service-detail__rich-text a, .service-detail__support-note > a:not(.app-button) { color: #39566f; text-decoration: underline; text-underline-offset: 3px; }
 .service-detail__rich-text blockquote { border-left: 3px solid #8aa7c7; padding-left: 1rem; margin: 1rem 0; }
 .service-detail__heading { max-width: 760px; margin: 0 auto 2.5rem; text-align: center; }
 .service-detail__values { padding-top: 0; }
 .service-detail__values-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
 .service-detail__value { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1.5rem; border-radius: 1rem; background: #fff; box-shadow: 0 8px 32px rgb(34 53 73 / 5%); }
-.service-detail__value-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; background: #edf3f8; color: #496882; font-size: 1.25rem; }
+.service-detail__value-icon { justify-self: center; margin-top: 0.25rem; color: #496882; font-size: 2rem; }
 .service-detail__value h3 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .service-detail__value p { margin: 0; font-size: 0.875rem; color: #52606d; line-height: 1.6; }
-.service-detail__actions { display: grid; grid-auto-flow: column; justify-content: center; gap: 1rem; margin-top: 2rem; }
+.service-detail__booking { display: grid; width: fit-content; max-width: 100%; margin-inline: auto; justify-self: center; }
+.service-detail__support-note > .app-button--primary { color: #fff; text-decoration: none; }
 .service-detail__support { background: #f5f5f2; }
 .service-detail__support-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 5rem; align-items: start; }
 .service-detail__support-logo { width: 100px; height: 100px; object-fit: contain; margin-bottom: 1.5rem; }
@@ -96,11 +97,10 @@
     .service-detail__contact .consultation-contact-card { width: 100%; max-width: 100%; }
     .service-detail__container { width: min(100% - 2rem, 1200px); }
     .service-detail__hero-inner { min-height: 520px; padding-block: 2.5rem; }
-    .service-detail__hero::after { background: rgb(247 246 243 / 91%); }
+    .service-detail__hero::after { background: linear-gradient(180deg, rgb(247 246 243 / 62%) 0%, rgb(247 246 243 / 72%) 40%, rgb(247 246 243 / 84%) 100%); }
     .service-detail__section { padding-block: 3rem; }
     .service-detail__story, .service-detail__support-grid { grid-template-columns: minmax(0, 1fr); }
     .service-detail__story { padding: 1.25rem; gap: 2rem; border-radius: 1.5rem; }
     .service-detail__values-grid { grid-template-columns: minmax(0, 1fr); }
     .service-detail__support-note { margin-top: 0; padding: 1.5rem; }
-    .service-detail__actions { grid-auto-flow: row; justify-items: center; }
 }
