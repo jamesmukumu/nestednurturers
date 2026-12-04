@@ -27,13 +27,15 @@ git() {
 docker() {
 echo "docker $*" >> "$TEST_LOG"
 while IFS= read -r _; do :; done
-if [[ "$*" == *"exec -T db sh -c"* ]]; then
+if [[ "$*" == *"run --rm -T --no-deps --entrypoint sh db -c"* ]]; then
     [[ ${TEST_FAILURE:-} != backup ]] || exit 1
     echo 'CREATE TABLE example (id int);'
 elif [[ "$*" == *"migrate:status --pending=1"* && ${TEST_FAILURE:-} == pending ]]; then
     exit 1
 elif [[ "$*" == *"exec -T queue pgrep"* && ${TEST_FAILURE:-} == process ]]; then
     exit 1
+elif [[ "$*" == *'echo getenv("DB_HOST");'* ]]; then
+    echo "${TEST_DB_HOST:-db}"
 elif [[ "$*" == *"php -r "* ]]; then
     echo cache-fingerprint
 elif [[ "$*" == "compose ps -q "* ]]; then
@@ -95,6 +97,14 @@ grep -q 'git init' "$TEST_LOG"
 grep -q 'remote add origin git@github.com:example/app.git' "$TEST_LOG"
 grep -q 'docker compose up -d --wait --wait-timeout 120 db' "$TEST_LOG"
 echo 'PASS: first deployment initializes checkout, environment and database'
+
+: > "$TEST_LOG"
+TEST_DB_HOST=srv1618.hstgr.io run_case success
+if grep -q 'compose up.* db$' "$TEST_LOG"; then
+    echo 'Started local database for external database deployment' >&2; exit 1
+fi
+grep -q -- '--host="$MYSQL_HOST" --port="$MYSQL_TCP_PORT"' "$TEST_LOG"
+echo 'PASS: external database uses configured backup host without starting local MySQL'
 
 mkdir -p "$tmp/occupied"
 printf 'preserve\n' > "$tmp/occupied/keep"

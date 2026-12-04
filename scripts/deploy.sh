@@ -81,12 +81,15 @@ echo "==> Building application images"
 docker compose build app queue scheduler web ssr < /dev/null
 
 echo "==> Backing up database"
-docker compose up -d --wait --wait-timeout 120 db < /dev/null
+database_host=$(docker compose run --rm -T --no-deps app php -r 'echo getenv("DB_HOST");' < /dev/null)
+if [[ "$database_host" == db ]]; then
+    docker compose up -d --wait --wait-timeout 120 db < /dev/null
+fi
 backup_dir="storage/backups/database"
 mkdir -p "$backup_dir"
 backup_file="$backup_dir/$(date -u +%Y%m%dT%H%M%SZ)-before-${deploy_sha}.sql.gz"
-docker compose exec -T db sh -c \
-    'exec mysqldump --single-transaction --quick --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+docker compose run --rm -T --no-deps --entrypoint sh db -c \
+    'exec mysqldump --host="$MYSQL_HOST" --port="$MYSQL_TCP_PORT" --no-tablespaces --set-gtid-purged=OFF --single-transaction --quick --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
     < /dev/null | gzip > "$backup_file"
 test -s "$backup_file"
 gzip -t "$backup_file"

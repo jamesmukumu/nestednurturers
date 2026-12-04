@@ -80,10 +80,10 @@ The production Compose stack includes these services:
 | `ssr` | Inertia React server-side rendering service |
 | `queue` | Persistent Laravel database queue worker |
 | `scheduler` | Runs Laravel's scheduled tasks |
-| `db` | MySQL 8.4 database |
+| `db` | Optional MySQL 8.4 database (`local-db` profile) and deployment backup client |
 
 1. Copy `.env.example` to `.env`.
-2. Set a strong, unique `APP_KEY` and `DB_PASSWORD`. Set `APP_PORT` if port `8080` is unavailable.
+2. Set a strong, unique `APP_KEY`. Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` for your database. Hostinger users must allow the VPS outbound IP in Remote MySQL. Set `APP_PORT` if port `8080` is unavailable.
 3. Configure a production `APP_URL` and a working mail transport.
 4. Build and start the stack:
 
@@ -93,6 +93,22 @@ docker compose exec app php artisan migrate --force
 ```
 
 Open [http://localhost:8080](http://localhost:8080), or the port configured in `APP_PORT`.
+
+The app, queue, and scheduler use the database host and port from `.env`.
+For Docker MySQL instead, set `DB_HOST=db`, `DB_PORT=3306` and start with
+`docker compose --profile local-db up --build -d`. Existing MySQL volumes are
+preserved; changing `.env` does not change users/passwords in an initialized volume.
+Deployments back up the configured database using a temporary MySQL client
+container and start the persistent `db` service only when `DB_HOST=db`.
+
+After changing runtime `.env` values, reload the application services:
+
+```sh
+docker compose up -d --no-deps --force-recreate app queue scheduler
+docker compose exec app php artisan config:clear
+docker compose restart app queue scheduler
+docker compose exec app php artisan migrate:status
+```
 
 Application storage and MySQL data use named Docker volumes. Rebuild the application services after backend or frontend deployment changes:
 
