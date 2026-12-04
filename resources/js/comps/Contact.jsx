@@ -205,7 +205,7 @@ export function Contact({ cities }) {
         };
 
         return (
-            <div className="h-full w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-6 shadow-lg md:w-full md:max-w-md md:mx-auto">
+            <div className="consultation-form-card h-full w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-6 shadow-lg md:w-full md:max-w-md md:mx-auto">
                 <h1 className="text-2xl font-semibold text-gray-800 mb-4 text-center">
                     Schedule Free Consultation
                 </h1>
@@ -687,7 +687,7 @@ export function Contact({ cities }) {
 
     const NextSteps = () => {
         return (
-            <section className="h-full w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-8 shadow-lg md:w-full md:max-w-none">
+            <section className="consultation-contact-card h-full w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-8 shadow-lg md:w-full md:max-w-none">
                 <h2 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
                     Reach Us
                 </h2>
@@ -732,7 +732,7 @@ export function Contact({ cities }) {
             <Toast ref={toastRef} position="top-left" />
 
             <div className="text-center max-w-3xl mx-auto mb-16 px-6">
-                <h2 className="font-serif text-5xl font-light text-gray-900 mb-6 tracking-wide">
+                <h2 className="text-5xl font-light text-gray-900 mb-6 tracking-wide">
                     Ready for Compassionate Birth & Postpartum Support?
                 </h2>
                 <p className="leading-relaxed text-lg text-gray-700">

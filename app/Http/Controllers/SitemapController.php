@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
+use App\Models\Services;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -35,11 +36,12 @@ class SitemapController extends Controller
         $limit = max(1, min(49993, (int) config('sitemap.blogs_per_page', 49993)));
         $includeBlogs = config('sitemap.include_blogs', true);
         $version = Cache::rememberForever('sitemap:version', fn () => Str::uuid()->toString());
-        $key = "sitemap:{$version}:".(int) $includeBlogs.":{$limit}:".(int) $index.":{$page}";
+        $key = "sitemap:v2:{$version}:".(int) $includeBlogs.":{$limit}:".(int) $index.":{$page}";
         $xml = Cache::remember($key, now()->addHour(), function () use ($page, $index, $limit, $includeBlogs) {
-            $count = $includeBlogs ? $this->blogs()->count() : 0;
+            $blogCount = $includeBlogs ? $this->blogs()->count() : 0;
+            $count = $blogCount + $this->services()->count();
             $pages = max(1, (int) ceil($count / $limit));
-            abort_if(!$index && ($pages === 1 || $page < 1 || $page > $pages), 404);
+            abort_if(! $index && ($pages === 1 || $page < 1 || $page > $pages), 404);
 
             if ($index && $pages > 1) {
                 $xml = '<?xml version="1.0" encoding="UTF-8"?>'
@@ -61,9 +63,11 @@ class SitemapController extends Controller
                         .'<changefreq>weekly</changefreq><priority>'.$priority.'</priority></url>';
                 }
             }
-            if ($includeBlogs) {
-                $blogs = $this->blogs()->orderBy('id')->offset(($page - 1) * $limit)
-                    ->limit($limit)->cursor(['slug', 'updated_at']);
+            $offset = ($page - 1) * $limit;
+            $blogsOnPage = min($limit, max(0, $blogCount - $offset));
+            if ($blogsOnPage > 0) {
+                $blogs = $this->blogs()->orderBy('id')->offset($offset)
+                    ->limit($blogsOnPage)->cursor(['slug', 'updated_at']);
                 foreach ($blogs as $blog) {
                     $url = $this->canonical(route('public.blogs.show', ['slug' => $blog->slug], false));
                     $xml .= '<url><loc>'.$this->escape($url).'</loc>';
@@ -71,6 +75,20 @@ class SitemapController extends Controller
                         $xml .= '<lastmod>'.$blog->updated_at->toW3cString().'</lastmod>';
                     }
                     $xml .= '<changefreq>weekly</changefreq><priority>0.7</priority></url>';
+                }
+            }
+
+            $remaining = $limit - $blogsOnPage;
+            if ($remaining > 0) {
+                $services = $this->services()->orderBy('id')->offset(max(0, $offset - $blogCount))
+                    ->limit($remaining)->cursor(['slug', 'updated_at']);
+                foreach ($services as $service) {
+                    $url = $this->canonical(route('public.services.show', ['slug' => $service->slug], false));
+                    $xml .= '<url><loc>'.$this->escape($url).'</loc>';
+                    if ($service->updated_at) {
+                        $xml .= '<lastmod>'.$service->updated_at->toW3cString().'</lastmod>';
+                    }
+                    $xml .= '<changefreq>weekly</changefreq><priority>0.8</priority></url>';
                 }
             }
 
@@ -84,6 +102,11 @@ class SitemapController extends Controller
     {
         return Blog::query()->where('is_published', true)
             ->whereNotNull('slug')->where('slug', '!=', '');
+    }
+
+    private function services(): Builder
+    {
+        return Services::query()->published()->whereNotNull('slug')->where('slug', '!=', '');
     }
 
     private function canonical(string $path): string

@@ -213,7 +213,7 @@ export default function Home({uscities}) {
             <section className="py-24 bg-[#f0f1f3] ">
                 <div className="max-w-6xl mx-auto px-6">
                     <div className="text-center mb-20">
-                        <h1 className="font-serif text-5xl font-light text-gray-900 mb-4 tracking-wide">
+                        <h1 className="text-5xl font-light text-gray-900 mb-4 tracking-wide">
                             Our Services
                         </h1>
                         <p className="pt-5 leading-relaxed text-lg text-gray-700">

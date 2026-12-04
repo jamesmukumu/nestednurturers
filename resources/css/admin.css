@@ -1,8 +1,8 @@
 /* Admin tokens live on the document so body-mounted overlays inherit them.
    :has() also removes the theme immediately when the admin layout unmounts. */
 :root:has(.admin-shell) {
-    --admin-font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
-    --admin-font-heading: Georgia, "Times New Roman", serif;
+    --admin-font-body: var(--app-font-family);
+    --admin-font-heading: var(--app-font-family);
     --admin-text-body: 0.875rem;
     --admin-text-table: 0.8125rem;
     --admin-text-label: 0.75rem;
@@ -24,9 +24,9 @@
     --app-page: #ffffff;
     --app-surface: #ffffff;
     --app-surface-raised: #ffffff;
-    --app-text: #1f2328;
-    --app-text-secondary: #52606d;
-    --app-text-muted: #65727f;
+    --app-text: #111827;
+    --app-text-secondary: #374151;
+    --app-text-muted: #4b5563;
     --app-border: #d8dee6;
     --app-primary: var(--app-text-secondary);
     --app-primary-hover: var(--app-text);
