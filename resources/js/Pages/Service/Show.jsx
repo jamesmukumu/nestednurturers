@@ -87,7 +87,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                 <section className="service-detail__section service-detail__support" aria-labelledby="support-heading">
                     <div className="service-detail__container service-detail__support-grid">
                         <div>
-                            <img className="service-detail__support-logo" src="/images/logo.webp" alt="Nested Nurturers" loading="lazy" />
+                            <img className="service-detail__support-logo" src="/images/updates-logo.jpeg" alt="Nested Nurturers" loading="lazy" />
                             <h2 id="support-heading">Ready to feel supported?</h2>
                             <p className="service-detail__support-intro">Your consultation is the first step. Let's talk about your family, your goals, and how we can help.</p>
                             <ol className="service-detail__steps">
