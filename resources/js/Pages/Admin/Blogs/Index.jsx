@@ -91,7 +91,9 @@ function BlogsList({ blogs, filters }) {
         ? format(parseISO(blog.created_at), 'MMM d, yyyy')
         : '—';
 
-    const actionsBody = (blog) => (
+    const actionsBody = (blog) => blog.admin?.id !== props.auth?.user?.id ? (
+        <span className="text-sm">Read only</span>
+    ) : (
         <div className="blogs-list__actions">
             <Button
                 href={`/dashboard/blogs/${blog.id}`}
@@ -165,6 +167,7 @@ function BlogsList({ blogs, filters }) {
                 >
                     <Column header="Cover" body={imageBody} style={{ width: '7rem' }} />
                     <Column field="title" header="Title" />
+                    <Column header="Created by" body={(blog) => blog.admin?.name || '—'} />
                     <Column header="Category" body={(blog) => blog.category?.title || '—'} />
                     <Column header="Status" body={publishBody} style={{ width: '8rem' }} />
                     <Column header="Date" body={dateBody} style={{ width: '10rem' }} />

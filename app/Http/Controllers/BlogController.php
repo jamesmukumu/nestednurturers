@@ -17,10 +17,10 @@ class BlogController extends Controller
 {
     public function index(Request $request): Response
     {
-        $admin = $this->admin($request);
+        $this->admin($request);
         $search = trim((string) $request->query('search', ''));
-        $blogs = $admin->blogs()
-            ->with(['category', 'admin'])
+        $blogs = Blog::query()
+            ->with(['category', 'admin:id,name'])
             ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
             ->latest()
             ->orderByDesc('id')
