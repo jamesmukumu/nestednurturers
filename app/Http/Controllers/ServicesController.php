@@ -17,9 +17,10 @@ class ServicesController extends Controller
 {
     public function index(Request $request): Response
     {
-        $admin = $this->admin($request);
+        $this->admin($request);
         $search = trim((string) $request->query('search', ''));
-        $services = $admin->services()
+        $services = Services::query()
+            ->with('admin:id,name')
             ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
             ->latest()
             ->orderByDesc('id')
@@ -112,7 +113,7 @@ class ServicesController extends Controller
 
     private function findService(Request $request, string $service): Services
     {
-        return $this->admin($request)->services()->findOrFail($service);
+        return $this->admin($request)->services()->with('admin:id,name')->findOrFail($service);
     }
 
     private function uniqueSlug(string $title, ?int $ignoreServiceId = null): string
@@ -147,6 +148,10 @@ class ServicesController extends Controller
                 ? Storage::disk('public')->url($service->image_path)
                 : null,
             'published' => $service->published,
+            'admin' => $service->admin ? [
+                'id' => $service->admin->id,
+                'name' => $service->admin->name,
+            ] : null,
             'created_at' => $service->created_at?->toIso8601String(),
             'updated_at' => $service->updated_at?->toIso8601String(),
         ];
