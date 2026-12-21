@@ -1,9 +1,8 @@
-export function Reviews(){
-return (
-<>
-
-
-<div class="elfsight-app-6a2a443e-03d6-4e83-abc4-415d78705fc1" data-elfsight-app-lazy></div>
-</>
-)
+export function Reviews() {
+    return (
+        <div
+            className="elfsight-app-ef1491f5-8ee3-4d6f-b9eb-f48285259f68"
+            data-elfsight-app-lazy
+        />
+    );
 }
