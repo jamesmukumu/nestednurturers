@@ -48,7 +48,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                             <p className="service-detail__eyebrow">Nested Nurturers · Bay Area &amp; Beyond</p>
                             <h1 id="service-title">{service.title}</h1>
                             {service.display_overview && <p className="service-detail__intro">{service.display_overview}</p>}
-                            <Button href="/contact" size="lg" className="service-detail__booking">Book Now</Button>
+                            <Button href="/contact" size="lg" className="service-detail__booking">Book a Free Consultation</Button>
                         </div>
                     </div>
                 </section>
@@ -61,7 +61,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                                 <p className="service-detail__eyebrow">Care, with you in mind</p>
                                 <h2 id="service-description-title">{service.title}</h2>
                                 <div className="service-detail__rich-text" dangerouslySetInnerHTML={{ __html: service.description }} />
-                                <Button href="/contact" className="service-detail__booking">Book Now</Button>
+                                <Button href="/contact" className="service-detail__booking">Book a Free Consultation</Button>
                             </div>
                         </article>
                     </div>
@@ -101,7 +101,7 @@ export default function ServiceShow({ service, relatedServices = [], uscities = 
                             <h3>Let's find the support that fits.</h3>
                             <p>Have questions about availability or where we serve? Reach out and tell us what you need.</p>
                             <a href="mailto:info@nestednurturers.com">info@nestednurturers.com</a>
-                            <Button href="/contact" className="service-detail__booking">Book Now</Button>
+                            <Button href="/contact" className="service-detail__booking">Book a Free Consultation</Button>
                         </aside>
                     </div>
                 </section>
