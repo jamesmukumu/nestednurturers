@@ -11,7 +11,6 @@ import ThemeManager from "./Components/ThemeManager";
 import lightThemeUrl from "primereact/resources/themes/lara-light-indigo/theme.css?url";
 import darkThemeUrl from "primereact/resources/themes/lara-dark-indigo/theme.css?url";
  
-const appName = import.meta.env.VITE_APP_NAME || "Laravel";
 const themeUrls = { light: lightThemeUrl, dark: darkThemeUrl };
 const publicPages = import.meta.glob([
     "./Pages/About.jsx",
@@ -30,7 +29,7 @@ createServer((page) =>
     createInertiaApp({
         page,
         render: renderToString,
-        title: (title) => `${title} - ${appName}`,
+        title: (title) => title.includes("Nested Nurturers") ? title : `${title} | Nested Nurturers`,
         resolve: (name) =>
             resolvePageComponent(
                 `./Pages/${name}.jsx`,
