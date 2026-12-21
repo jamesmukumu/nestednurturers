@@ -20,12 +20,11 @@ import {PrimeReactProvider} from "primereact/api"
 import { Provider } from 'react-redux';
 import { store } from './store';
 import ThemeManager from './Components/ThemeManager';
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const pageLoaderColor = '#FF76DC';
 const themeUrls = { light: lightThemeUrl, dark: darkThemeUrl };
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => title.includes("Nested Nurturers") ? title : `${title} | Nested Nurturers`,
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,

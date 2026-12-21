@@ -5,20 +5,19 @@ import { Seo } from "@/comps/SEO";
 import ServiceCard from "@/Components/Services/ServiceCard";
 import Button from "@/Components/Button";
 export default function Services({ services = [], uscities }) {
-    var TodaysDate = new Date()
     return (
         <div>
             <Seo
-                title="Our Services"
-                description="At Nested Nurturers, we provide compassionate prenatal, birth, and postpartum doula support for families in the Bay Area, California. Our personalized care helps parents feel confident, supported, and empowered during the early stages of parenthood"
+                title="Postpartum & Birth Doula Services in the Bay Area"
+                description="Explore birth, daytime postpartum and overnight doula support from Nested Nurturers in the San Francisco Bay Area. Book a free consultation."
                 url="/services"
                 schema={{
                     "@context": "https://schema.org",
                     "@graph": [
                         {
                             "@type": "WebPage",
-                            "@id": "",
-                            url: "",
+                            "@id": "https://nestednurturers.com/services#webpage",
+                            url: "https://nestednurturers.com/services",
                             name: "Nested Nurturers | Doulas Services SF Bay",
                             isPartOf: {
                                 "@id": "https://nestednurturers.com/#website",
@@ -33,8 +32,6 @@ export default function Services({ services = [], uscities }) {
                                 "@id": "https://nestednurturers.com/#primaryimage",
                             },
                             thumbnailUrl: "https://nestednurturers.com/images/logo.webp",
-                            datePublished: TodaysDate,
-                            dateModified: TodaysDate,
                             description:
                                 "Nested Nurturers offers compassionate, personalized doula support in the Bay Area, California. We provide prenatal, birth, and postpartum care to help families feel confident, supported, and empowered throughout their parenthood journey",
                             breadcrumb: {
@@ -138,18 +135,16 @@ export default function Services({ services = [], uscities }) {
 
                 <div className="relative z-10 text-center px-6 max-w-2xl">
                     <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                        Birth &amp; Postpartum Support Services
+                        Birth &amp; Postpartum Doula Services in the Bay Area
                     </h1>
                     <p className="text-lg md:text-2xl text-white mb-8 leading-relaxed">
-                        At Nested Nurturers, we are dedicated to providing
-                        families with the essential support they need to
-                        flourish during the early stages of parenthood.
+                        Explore birth doula care, daytime postpartum support, and overnight newborn care. Tell us where you live and what kind of support would help your family.
                     </p>
                     <Button
                         href="/contact"
                         className="mb-2"
                     >
-                        Book Now
+                        Book a Free Consultation
                     </Button>
                 </div>
             </section>
